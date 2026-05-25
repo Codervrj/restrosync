@@ -47,6 +47,19 @@ export default function Register() {
     e.preventDefault()
     setError('')
 
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(form.email.trim())) {
+      setError('Please enter a valid email address.')
+      return
+    }
+
+    // Allow digits, +, -, spaces, parentheses; require at least 7 digits
+    const phoneDigits = form.phone.replace(/[\s\-\+\(\)]/g, '')
+    if (!/^\d{7,15}$/.test(phoneDigits)) {
+      setError('Please enter a valid phone number (7–15 digits, may include +, -, spaces).')
+      return
+    }
+
     if (form.password.length < 6) {
       setError('Password must be at least 6 characters.')
       return

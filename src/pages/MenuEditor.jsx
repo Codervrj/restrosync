@@ -65,14 +65,21 @@ export default function MenuEditor() {
 
   async function handleSubmit(e) {
     e.preventDefault()
-    try {
-      let image_url = form.image_url
-      if (imageFile) {
+    let image_url = form.image_url
+    let imageWarning = null
+
+    if (imageFile) {
+      try {
         setUploading(true)
         image_url = await uploadDishImage(imageFile)
+      } catch (uploadErr) {
+        imageWarning = 'Image upload failed (storage bucket missing) — dish saved without photo.'
+      } finally {
         setUploading(false)
       }
+    }
 
+    try {
       const payload = {
         ...form,
         price: parseFloat(form.price),
@@ -82,14 +89,13 @@ export default function MenuEditor() {
 
       if (editItem) {
         await updateItem.mutateAsync({ id: editItem.id, updates: payload })
-        toast({ message: 'Dish updated', type: 'success' })
+        toast({ message: imageWarning ?? 'Dish updated', type: imageWarning ? 'error' : 'success' })
       } else {
         await addItem.mutateAsync(payload)
-        toast({ message: 'Dish added', type: 'success' })
+        toast({ message: imageWarning ?? 'Dish added', type: imageWarning ? 'error' : 'success' })
       }
       setModalOpen(false)
     } catch (err) {
-      setUploading(false)
       toast({ message: parseError(err), type: 'error' })
     }
   }
